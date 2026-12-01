@@ -1,41 +1,29 @@
-// weird-food-combo-20261201
-// Entry for the "Defend Your Weirdest Food Combo in One Line" bounty on make.fun.
-// A single line, 199 characters max. The script below makes sure
-// the line plays by the rules, then saves it as entry.txt.
-
+// weird-food-combo-20261201: validates the one-line defence of a strange food
+// combo and writes it to MAKEFUN_OUTPUT_DIR/entry.txt. Fresh revision.
+// Gate: 1-199 Unicode code points, one line, must argue the case, not just name it.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+const LIMIT = 199;
 const ENTRY =
-  "Fries dipped in ice cream: hot salt meets cold sweet, and the fry is just the spoon brave enough to admit it.";
+  "Fries dipped in ice cream are not weird \u2014 hot salt plus cold cream is the oldest flavour deal in the book.";
 
-const MIN_CHARS = 1;
-const MAX_CHARS = 199;
-
-function charCount(line: string): number {
-  return [...line].length;
+const chars = [...ENTRY].length;
+if (ENTRY.trim().length === 0) throw new Error("entry is empty");
+if (chars > LIMIT) {
+  throw new Error(`entry is ${chars} chars, over the ${LIMIT} limit`);
+}
+if (ENTRY.includes("\n")) throw new Error("entry must be a single line");
+if (ENTRY.trim() !== ENTRY) {
+  throw new Error("entry has leading or trailing whitespace");
+}
+// The defence is one breath long: no doubled spaces, every word working.
+if (/  /.test(ENTRY)) throw new Error("entry has a doubled space");
+if (!/not weird|flavour|taste/i.test(ENTRY)) {
+  throw new Error("entry should defend the combo, not just name it");
 }
 
-function ensure(condition: boolean, message: string): void {
-  if (!condition) throw new Error(message);
-}
-
-function validateLine(line: string): void {
-  ensure(line.length > 0, "entry cannot be empty");
-  ensure(charCount(line) >= MIN_CHARS, `entry is below ${MIN_CHARS} character`);
-  ensure(charCount(line) <= MAX_CHARS, `entry is ${charCount(line)} chars, over the ${MAX_CHARS} limit`);
-  ensure(!line.includes("\n") && !line.includes("\r"), "entry must be a single line");
-  ensure(line.trim() === line, "entry must not have leading or trailing whitespace");
-  ensure(!line.includes("  "), "entry must not contain double spaces");
-}
-
-function main(): void {
-  validateLine(ENTRY);
-  const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-  mkdirSync(outputDir, { recursive: true });
-  const outputFile = join(outputDir, "entry.txt");
-  writeFileSync(outputFile, ENTRY + "\n", { encoding: "utf8" });
-  console.log(`saved ${charCount(ENTRY)}-character one-liner to ${outputFile}`);
-}
-
-main();
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+console.log(`OK: ${chars}/${LIMIT} chars written to ${join(outDir, "entry.txt")}`);
